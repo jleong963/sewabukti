@@ -73,7 +73,11 @@ jobs:
     name: Deploy to Vercel production
     needs: build
     runs-on: ubuntu-latest
-    # Bind Vercel deploy secrets to a protected GitHub Environment (NFR-SEC-18).
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      id-token: write
+    # Keep the deployment bound to the protected GitHub Environment (NFR-SEC-18).
     environment: production
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
@@ -89,7 +93,7 @@ jobs:
           path: web
 
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@69.1.0
 
       # Assemble a Vercel "prebuilt" output from the exact artifact so Vercel
       # serves what CI built (no rebuild on Vercel), with SPA fallback routing.
@@ -117,12 +121,15 @@ jobs:
             exit 1
           }
 
+      - name: Authenticate Vercel CLI via OIDC
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+
       - name: Deploy prebuilt output to production
         # --yes: never prompt for project-link confirmation in CI (the run is
         # non-interactive; without it the CLI aborts with "requires confirmation").
-        run: vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN" > deployment-url.txt
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --prod --yes > deployment-url.txt
 
       - name: Publish deployment URL
         run: |
