@@ -80,8 +80,8 @@ jobs:
     # Keep the deployment bound to the protected GitHub Environment (NFR-SEC-18).
     environment: production
     env:
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: team_0FnRpQeX2a7b2XmuuipEpY6L
+      VERCEL_PROJECT_ID: prj_PvwkEQqSk9xCVKy8zZJOLENmHCBH
     steps:
       - name: Download web build artifact
         # download-artifact@v4 already fails the step if the named artifact is
@@ -124,7 +124,7 @@ jobs:
       - name: Authenticate Vercel CLI via OIDC
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
         with:
-          team: ${{ vars.VERCEL_ORG_ID }}
+          team: ${{ env.VERCEL_ORG_ID }}
 
       - name: Deploy prebuilt output to production
         # --yes: never prompt for project-link confirmation in CI (the run is
